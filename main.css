@@ -1,0 +1,203 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    background: #080808;
+    color: #e0e0e0;
+    overflow-x: hidden;
+}
+
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #00ffc315 0%, #000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+#pressspace {
+    font-size: 3.5vh;
+    font-weight: 700;
+    color: #00ffc3;
+    text-shadow: 0 0 12px #00ffc3;
+    text-align: center;
+    cursor: pointer;
+}
+
+#topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 2rem;
+    border-bottom: 2px solid #00e0a8;
+    background: #101010;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #00ffc3;
+    box-shadow: 0 0 15px #00e0a844;
+}
+
+.topbar-button {
+    color: #0a0a0a;
+    border: none;
+    border-radius: 0.3rem;
+    padding: 0.4rem 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.topbar-button:hover {
+    transform: scale(1.05);
+}
+
+#ui-root {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+#event-box {
+    grid-column: 1 / span 2;
+    background: #111;
+    border-left: 4px solid #00ffc3;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    color: #b0b0b0;
+    box-shadow: 0 0 10px rgba(0,255,195,0.1);
+}
+
+.white {
+    color: white;
+    text-shadow: 2px 2px 5px black;
+}
+
+.green {
+    color: rgb(27, 150, 16);
+    text-shadow: 2px 2px 5px black;
+}
+
+.yellow {
+    color: yellow;
+    text-shadow: 2px 2px 5px black;
+}
+
+#nations-object {
+    background: #101010;
+    border: 1px solid #00e0a833;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: inset 0 0 20px rgba(0, 224, 168, 0.05);
+}
+
+.nation-line {
+    padding: 1vh;
+    font-weight: 700;
+    font-size: 2.1vh;
+    text-align: center;
+    margin: 0.5vh 0;
+    border-radius: 6px;
+    transition: all 0.15s;
+}
+.nation-line:hover {
+    transform: scale(1.02);
+    filter: brightness(1.3);
+}
+
+#info-panel {
+    background: #111;
+    border: 1px solid #00e0a822;
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: 0 0 15px rgba(0, 224, 168, 0.05);
+}
+
+#info-panel h2 {
+    text-align: center;
+    color: #00ffc3;
+    text-shadow: 0 0 8px #00ffc366;
+    margin-top: 0;
+}
+
+#info p, #info ul {
+    margin: 0.4rem 0;
+    list-style: none;
+    padding-left: 1rem;
+}
+
+#mod-loader {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 80vw;
+    height: 50vh;
+    background: #111;
+    border: 2px solid #00e0a8;
+    border-radius: 1vh;
+    padding: 1vh 1vw;
+    box-shadow: 0 0 25px rgba(0, 224, 168, 0.3);
+    overflow-y: auto;
+    z-index: 100;
+}
+#mod-loader.hidden { display: none; }
+
+#mod-input {
+    width: calc(100% - 2vw);
+    padding: 1vh 0.5vw;
+    border: 1px solid #00e0a8;
+    border-radius: 0.5vh;
+    font-size: 1.8vh;
+    background: #0a0a0a;
+    color: #00ffc3;
+    position: absolute;
+    bottom: 1vh;
+    left: 1vw;
+    outline: none;
+}
+#mod-input::placeholder {
+    color: #555;
+}
+
+.mod-li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #101010;
+    border: 1px solid #00e0a833;
+    border-left: 4px solid #00ffc3;
+    padding: 0.8vh 1vw;
+    margin: 0.6vh 0;
+    border-radius: 6px;
+    font-size: 1.9vh;
+    font-weight: 600;
+    color: #e0e0e0;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 255, 195, 0.1);
+}
+
+.mod-li:hover {
+    background: #151515;
+    transform: scale(1.02);
+    filter: brightness(1.25);
+    box-shadow: 0 0 15px rgba(0, 255, 195, 0.2);
+}
+
+.mod-li.active {
+    border-left-color: #00e0a8;
+    background: #0d0d0d;
+    color: #00ffc3;
+    box-shadow: 0 0 18px rgba(0, 255, 195, 0.3);
+}
+
+.mod-li span {
+    color: #00ffc3;
+    font-weight: 700;
+    text-shadow: 0 0 6px #00ffc3aa;
+}

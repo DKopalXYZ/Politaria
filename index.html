@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Politaria</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="main.css">
+    <script src="main.js" defer></script>
+</head>
+
+<body onkeypress="KeyHandler.Handling(event)">
+    <p onclick="KeyHandler.Simulate(' ')" id="pressspace">PRESS SPACE OR CLICK THIS TO BEGIN</p>
+
+    <header id="topbar">
+        <span id="year">Year: 1000</span>
+        <span id="paused" style="display: none;">PAUSED</span>
+        <button id="stoprun" style="background-color: red;" class="topbar-button" onclick="ModLoader.toggle()">Stop</button>
+        <button style="background-color: #00e0a8;" class="topbar-button" onclick="ModLoader.toggle()">Mods</button>
+    </header>
+
+    <main id="ui-root">
+        <section id="event-box">
+            <p id="event">Recent event: Null</p>
+        </section>
+
+        <section id="nations-object"></section>
+
+        <aside id="info-panel">
+            <h2>Nation Info</h2>
+            <div id="info">
+                <p id="info-tag">TAG: Null</p>
+                <p id="info-name">Name: Null</p>
+                <p id="info-fname">Full Name: Null</p>
+                <p id="info-ruler">Ruler: Null</p>
+                <ul id="info-rtraits"></ul>
+                <p id="info-gov">Government: Null</p>
+                <p id="info-culture">Culture: Null</p>
+                <p id="info-agg">Aggression: Null</p>
+                <p id="info-unrest">Unrest: Null</p>
+                <p id="info-next">Next election: Null</p>
+            </div>
+        </aside>
+    </main>
+
+    <div id="mod-loader" class="hidden">
+        <h2>Mods</h2>
+        <ul id="mod-list"></ul>
+        <input type="text" id="mod-input" placeholder="Add a mod..." onkeydown="ModLoader.add(event)">
+    </div>
+</body>
+
+</html>
