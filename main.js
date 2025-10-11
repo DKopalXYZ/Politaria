@@ -4,7 +4,7 @@
 
 */
 
-class Event {
+class DateEvent {
     constructor(date, fb) {
         this.date = date
         this.fb = fb
@@ -40,24 +40,27 @@ function isObject(item) {
     return item && typeof item === 'object' && !Array.isArray(item);
 }
 
-function merge(target, ...sources) {
-    if (!sources.length) return target;
-    const source = sources.shift();
+function isplain(obj) {
+    return obj && typeof obj === "object" && obj.constructor === Object;
+}
 
-    if (isObject(target) && isObject(source)) {
+function merge(target, ...sources) {
+    if (!sources.length) return target
+    const source = sources.shift()
+
+    if (isplain(target) && isplain(source)) {
         for (const key in source) {
-            if (isObject(source[key])) {
-                if (!target[key]) Object.assign(target, { [key]: {} });
-                merge(target[key], source[key]);
+            if (isplain(source[key])) {
+                if (!target[key]) target[key] = {}
+                merge(target[key], source[key])
             } else {
-                Object.assign(target, { [key]: source[key] });
+                target[key] = source[key]
             }
         }
     }
 
-    return merge(target, ...sources);
+    return merge(target, ...sources)
 }
-
 
 class KeyHandlerClass {
     constructor() {
@@ -139,6 +142,45 @@ const ModLoader = {
 
 let possibleLeaderTraits = ["military_leader", "administrative_leader", "economical_leader"]
 
+class Senate {
+    constructor(r = 3, name = "Senate", c = 5) {
+        this.name = name
+        this.current = ""
+        this.senators = new Array(Math.round(r * c)).fill(null)
+        this.result = "#fff"
+        this.nlcd = 0
+        this.collumns = c
+    }
+
+    Vote(on) {
+        this.current = on
+        let fvotes = 0
+        let tvotes = 0
+        for (let i = 0; i < this.senators.length; i++) {
+            const val = [false, false, false, true, true, true, "not"][rand(0, 6)]
+            this.senators[i] = val
+            if (val == true) {
+                tvotes++
+            } else if (val == false) {
+                fvotes++
+            }
+        }
+        if (tvotes > fvotes) {
+            this.result = "#00aeff"
+            this.current += " -passed"
+            return true
+        } else if (tvotes < fvotes) {
+            this.result = "#ff3636"
+            this.current += " -rejected"
+            return false
+        } else {
+            this.result = "#e7c633"
+            this.current += " -tie"
+            return false
+        }
+    }
+}
+
 class WolframEngine {
     constructor(startingyear = 1000) {
         this.Game = {}
@@ -147,6 +189,7 @@ class WolframEngine {
         this.Game.Year = startingyear
 
         this.Rebels = 0
+        this.Power = undefined
 
         this.Stopped = true
         this.LoadedMods = []
@@ -213,8 +256,11 @@ class WolframEngine {
                 culture: nd.culture,
                 aggression: 0.3,
                 government: "duchy",
+                traits: ["rebel"]
             }
         )
+
+        this.Rebels++
 
         this.Log("Bohemia has had a rebellion and split in half!")
     }
@@ -254,6 +300,11 @@ class WolframEngine {
         if (!nd.unrest) {
             nd.unrest = 0
         }
+
+        if (this.Game.governments[nd.government].senate_params) {
+            const params = this.Game.governments[nd.government].senate_params
+            nd.senate = new Senate(params.rows, params.name, params.collumns)
+        }
     }
 
     LoadMod(base) {
@@ -267,6 +318,28 @@ class WolframEngine {
         this.ntags = Object.keys(this.Game.nations)
         for (let tag of this.ntags) {
             this.SetupNation(tag)
+        }
+        if (base.powers) {
+            base.powers.forEach(power => {
+                const button = document.createElement("button")
+                button.textContent = power.text
+                button.style.backgroundColor = power.color
+                button.onclick = () => {
+                    if (this.Power) {
+                        document.getElementById("power-" + this.Power.text).style.border = "none"
+                    }
+                    if (this.Power == power) {
+                        this.Power = undefined
+                        button.style.border = "none"
+                    } else {
+                        this.Power = power
+                        button.style.border = "1px solid lime"
+                    }
+                }
+                button.className = "topbar-button"
+                button.id = "power-" + power.text
+                document.getElementById("topbar").appendChild(button)
+            })
         }
     }
 
@@ -355,16 +428,24 @@ class WolframEngine {
 
         if (Math.random() <= 0.2 && this.ntags.length >= 2) {
             let agg = this.ntags[rand(0, this.ntags.length - 1)]
-            let def = this.ntags[rand(0, this.ntags.length - 1)]
-            while (def == agg || this.Game.nations[agg].treaties.includes(def)) { def = this.ntags[rand(0, this.ntags.length - 1)] }
+            let def
+            const ndagg = this.Game.nations[agg]
+            const candidates = this.ntags.filter(t => t !== agg && !ndagg.treaties.includes(t))
+            if (Math.random() > this.CalculateAggression(agg) && candidates.length === 0) { } else {
+                def = candidates[rand(0, candidates.length - 1)]
+                let milagg = this.CalculateMil(agg)
+                let mildef = this.CalculateMil(def)
 
-            let milagg = this.CalculateMil(agg)
-            let mildef = this.CalculateMil(def)
-            let attack = false
-
-            if (Math.random() > this.CalculateAggression(agg)) { attack = true }
-
-            if (attack && milagg > mildef) { this.Attack(agg, def) } else { this.Attack(def, agg) }
+                if (milagg > mildef) {
+                    if (ndagg.senate) {
+                        if (ndagg.senate.Vote("Declare war on " + this.localisation[def])) {
+                            this.Attack(agg, def)
+                        }
+                    } else {
+                        this.Attack(agg, def)
+                    }
+                }
+            }
         }
 
         this.ntags.forEach(tag => {
@@ -399,10 +480,6 @@ class WolframEngine {
                 nd.unrest += 0.3
             }
 
-            if (this.Year % 50 == 0) {
-                nd.treaties = []
-            }
-
             const tmodifs = this.CalculateTraitModifiers(tag)
 
             if (tmodifs[5] != 0) {
@@ -413,9 +490,54 @@ class WolframEngine {
                 nd.unrest += 0.2
             }
             nd.unrest = Math.round(nd.unrest * 10000) / 10000
-            if ((nd.unrest >= 0.6 && Math.random() < 0.002) || nd.unrest >= 1) {
-                nd.unrest = 0
-                this.Rebel(tag)
+            if ((nd.unrest >= 0.8 && Math.random() < 0.002) || nd.unrest >= 1) {
+                let dorebel = true
+                if (nd.senate && nd.senate.nlcd <= this.Game.Year) {
+                    const output = nd.senate.Vote("Force abdication")
+                    nd.senate.nlcd = this.Game.Year + 200
+                    nd.leader = this.GenerateLeader(nd.culture)
+                    nd.unrest = 0
+                    dorebel = !output
+                }
+
+                if (dorebel) {
+                    nd.unrest = 0
+                    this.Rebel(tag)
+                }
+            }
+
+            if (nd.senate) {
+                if (nd.base_taxes > 1 && Math.random() < 0.01) {
+                    if (nd.senate.Vote("Decrease taxes")) {
+                        nd.base_taxes -= 1
+                        nd.unrest = Math.max(0, nd.unrest -= 0.175)
+                    }
+                } else if (nd.base_taxes < 3 && Math.random() < 0.01) {
+                    if (nd.senate.Vote("Increase taxes")) {
+                        nd.base_taxes += 1
+                        nd.unrest = Math.max(0.85, nd.unrest += 0.175)
+                    }
+                } else if (nd.base_production > 1 && Math.random() < 0.01) {
+                    if (nd.senate.Vote("Raise farmer's taxes")) {
+                        nd.base_production -= 1
+                        nd.unrest = Math.max(0, nd.unrest += 0.075)
+                    }
+                } else if (nd.base_production < 3 && Math.random() < 0.01) {
+                    if (nd.senate.Vote("Lower farmer's taxes")) {
+                        nd.base_production += 1
+                        nd.unrest = Math.max(0, nd.unrest -= 0.075)
+                    }
+                } else if (nd.base_mil > 1 && Math.random() < 0.01) {
+                    if (nd.senate.Vote("Demilitarize")) {
+                        nd.base_mil -= 1
+                        nd.unrest = Math.max(0, nd.unrest -= 0.075)
+                    }
+                } else if (nd.base_mil < 3 && Math.random() < 0.01) {
+                    if (nd.senate.Vote("Raise armada budget")) {
+                        nd.base_mil += 1
+                        nd.unrest = Math.max(0, nd.unrest += 0.075)
+                    }
+                }
             }
 
             const p = document.createElement("p")
@@ -423,12 +545,18 @@ class WolframEngine {
             p.style.backgroundColor = rgbToHex(nd.color)
             p.className = "nation-line"
             p.onclick = () => {
-                this.Chosen = tag
+                if (this.Power && this.Chosen) {
+                    this.Power.func(this.Chosen, tag, this)
+                    document.getElementById("power-" + this.Power.text).style.border = "none"
+                    this.Power = undefined
+                } else {
+                    this.Chosen = tag
+                }
             }
             sdiv.appendChild(p)
         })
 
-        if (this.Chosen) {
+        if (this.Chosen && this.ntags.includes(this.Chosen)) {
             const nd = this.Game.nations[this.Chosen]
             document.getElementById("info-rtraits").innerHTML = ''
             document.getElementById("info-tag").textContent = "TAG: " + this.Chosen
@@ -451,6 +579,36 @@ class WolframEngine {
             } else {
                 document.getElementById("info-next").style.display = "none"
             }
+            if (nd.senate) {
+                document.getElementById("senate").innerHTML = ""
+                document.getElementById("senate").style.gridTemplateColumns = `repeat(${nd.senate.collumns}, 10%)`
+                nd.senate.senators.forEach(senator => {
+                    const div = document.createElement("div")
+                    div.className = "circle"
+                    switch (senator) {
+                        case true:
+                            div.style.backgroundColor = "#00aeff"
+                            break
+
+                        case false:
+                            div.style.backgroundColor = "#ff3535"
+                            break
+
+                        case "not":
+                            div.style.backgroundColor = "#e7c633"
+                            break
+                    }
+                    document.getElementById("senate").appendChild(div)
+                })
+                document.getElementById("senate-result").textContent = nd.senate.current
+                document.getElementById("senate-result").style.color = nd.senate.result
+                document.getElementById("senate-name").textContent = nd.senate.name
+                document.getElementById("info-senate").style.display = "block"
+            } else {
+                document.getElementById("info-senate").style.display = "none"
+            }
+        } else {
+            this.Chosen = undefined
         }
         for (let fb of this.perUpdate) {
             fb(this.Game)
@@ -474,7 +632,17 @@ class WolframEngine {
                 this.ntags = this.ntags.filter(t => t !== tag1)
             } else {
                 this.Game.nations[tag0].treaties.push(tag1)
+                this.Game.history.push(new DateEvent(this.Game.Year + 12, () => {
+                    if (this.ntags.includes(tag0)) {
+                        this.Game.nations[tag0].treaties = this.Game.nations[tag0].treaties.filter(t => t !== tag1)
+                    }
+                }))
                 this.Game.nations[tag1].treaties.push(tag0)
+                this.Game.history.push(new DateEvent(this.Game.Year + 12, () => {
+                    if (this.ntags.includes(tag1)) {
+                        this.Game.nations[tag1].treaties = this.Game.nations[tag1].treaties.filter(t => t !== tag0)
+                    }
+                }))
             }
         } else {
             this.Game.nations[tag0].land--
@@ -487,7 +655,17 @@ class WolframEngine {
                 this.ntags = this.ntags.filter(t => t !== tag0)
             } else {
                 this.Game.nations[tag0].treaties.push(tag1)
+                this.Game.history.push(new DateEvent(this.Game.Year + 12, () => {
+                    if (this.ntags.includes(tag0)) {
+                        this.Game.nations[tag0].treaties = this.Game.nations[tag0].treaties.filter(t => t !== tag1)
+                    }
+                }))
                 this.Game.nations[tag1].treaties.push(tag0)
+                this.Game.history.push(new DateEvent(this.Game.Year + 12, () => {
+                    if (this.ntags.includes(tag1)) {
+                        this.Game.nations[tag1].treaties = this.Game.nations[tag1].treaties.filter(t => t !== tag0)
+                    }
+                }))
             }
         }
 
@@ -504,11 +682,22 @@ class WolframEngine {
         if (this.Stopped) {
             document.getElementById("stoprun").style.backgroundColor = "#f00"
             document.getElementById("stoprun").textContent = "Stopped"
-            
+
         } else {
             document.getElementById("stoprun").style.backgroundColor = "rgba(22, 155, 51, 1)"
             document.getElementById("stoprun").textContent = "Running"
         }
+    }
+
+    ConsoleRun(text) {
+        const [func, args] = text.trim().split(" ")
+
+        args = args.split("|")
+
+        switch (func) {
+            case "event": { }
+        }
+
     }
 }
 

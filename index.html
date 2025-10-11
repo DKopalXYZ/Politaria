@@ -16,7 +16,7 @@
     <header id="topbar">
         <span id="year">Year: 1000</span>
         <span id="paused" style="display: none;">PAUSED</span>
-        <button id="stoprun" style="background-color: red;" class="topbar-button" onclick="ModLoader.toggle()">Stop</button>
+        <button id="stoprun" style="background-color: red;" class="topbar-button" onclick="RunningGame.PauseRun()">Stop</button>
         <button style="background-color: #00e0a8;" class="topbar-button" onclick="ModLoader.toggle()">Mods</button>
     </header>
 
@@ -40,6 +40,12 @@
                 <p id="info-agg">Aggression: Null</p>
                 <p id="info-unrest">Unrest: Null</p>
                 <p id="info-next">Next election: Null</p>
+                <div style="display: none;" id="info-senate">
+                    <hr>
+                    <p style="text-align: center;" id="senate-name">Senate</p>
+                    <p style="text-align: center;" id="senate-result"></p>
+                    <div class="grid" id="senate"></div>
+                </div>
             </div>
         </aside>
     </main>
@@ -49,7 +55,10 @@
         <ul id="mod-list"></ul>
         <input type="text" id="mod-input" placeholder="Add a mod..." onkeydown="ModLoader.add(event)">
     </div>
-</body>
 
+    <p style="padding-left: 1.25rem;"><a href="https://discord.gg/UW4Wg3huvf" target="_blank" rel="noopener noreferrer">Discord</a> - <a href="changelog.html" target="_blank" rel="noopener noreferrer">Changelog</a> - <a href="https://github.com/DKopalXYZ/Politaria">Github</a></p>
+
+    <p style="padding-left: 1.25rem;">Credits to <a href="https://sq.is-a.dev/" target="_blank" rel="noopener noreferrer">sq</a>, the font maker!</p>
+</body>
 
 </html>

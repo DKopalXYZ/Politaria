@@ -27,13 +27,20 @@ const basegame = {
             base_mil: 1,
             base_production: 1,
             gdp_limit: 150,
-            stability: 0.0005
+            stability: 0.0025
         },
         economical_leader: {
             base_taxes: 1,
             base_production: 3,
-            gdp_limit: 200
+            gdp_limit: 200,
+            stability: 0.0005
         },
+        rebel: {
+            stability: 0.05
+        },
+        unfit_ruling: {
+            stability: -0.0001
+        }
     },
     religions: { // for the future
         catholic: {
@@ -132,6 +139,7 @@ const basegame = {
             aggression: 0.3,
             government: "kingdom",
             culture: "slavic",
+            senate: new Senate(1, "Estates", 3)
         },
         SAX: {
             color: [200, 200, 18],
@@ -184,17 +192,19 @@ const basegame = {
             aggression: 0.3,
             government: "kingdom",
             culture: "slavic",
+            senate: new Senate(1, "Estates", 3)
         },
         TUR: {
             color: [10, 80, 20],
             base_production: 3,
             base_taxes: 1,
             base_mil: 3,
-            land: 18,
+            land: 16,
             gdp: 12,
             aggression: 0.3,
             government: "sultanate",
             culture: "turkic",
+            traits: ["unfit_ruling"]
         },
         CAS: {
             color: [255, 215, 0],
@@ -228,15 +238,15 @@ const basegame = {
             government: "kingdom",
             culture: "nordic",
         },
-        MAM: {
-            color: [90, 90, 60],
-            base_production: 2,
-            base_taxes: 1,
-            base_mil: 4,
-            land: 16,
+        SEN: {
+            color: [40, 90, 20],
+            base_production: 3,
+            base_taxes: 2,
+            base_mil: 3,
+            land: 10,
             aggression: 0.3,
-            government: "sultanate",
-            culture: "arabic",
+            government: "senatocracy",
+            culture: "germanic",
         },
     },
     governments: {
@@ -265,12 +275,17 @@ const basegame = {
             title: "Sultan"
         },
         merchant_republic: {
-            base_production: 4,
-            base_taxes: 3,
+            base_production: 5,
+            base_taxes: 2,
             base_mil: 1,
             term: 4,
             prefix: "Serene Republic of",
-            title: "Doge"
+            title: "Doge",
+            senate_params: {
+                rows: 2,
+                collumns: 3,
+                name: "Great Council"
+            }
         },
         republic: {
             base_production: 2,
@@ -278,59 +293,103 @@ const basegame = {
             base_mil: 2,
             term: 6,
             prefix: "Republic of",
-            title: "President"
-        }
+            title: "President",
+            senate_params: {
+                rows: 3,
+                collumns: 5,
+                name: "Parliament"
+            }
+        },
+        federal_republic: {
+            base_production: 3,
+            base_taxes: 2,
+            base_mil: 2,
+            term: 9,
+            prefix: "Federal Republic of",
+            title: "Chancellor",
+            senate_params: {
+                rows: 6,
+                collumns: 4,
+                name: "Federal Council"
+            }
+        },
+        high_republic: {
+            base_production: 2,
+            base_taxes: 3,
+            base_mil: 4,
+            term: 12,
+            prefix: "High Republic of",
+            title: "Supreme Chancellor",
+            senate_params: {
+                rows: 10,
+                collumns: 5,
+                name: "Senate"
+            }
+        },
+        senatocracy: {
+            base_production: 3,
+            base_taxes: 3,
+            base_mil: 3,
+            term: 20,
+            prefix: "Senatocracy of",
+            title: "Lord-Senator",
+            senate_params: {
+                rows: 10,
+                collumns: 10,
+                name: "Senate"
+            }
+        },
     },
     history: [
-        new Event(1453, () => {
+        new DateEvent(1453, () => {
             if (RunningGame.ntags.includes("TUR")) {
                 RunningGame.Log("Fall of Constantinople.")
                 RunningGame.Game.nations.TUR.land += 2
             }
         }),
-        new Event(1469, () => {
+        new DateEvent(1469, () => {
             if (RunningGame.ntags.includes("CAS")) {
                 RunningGame.Log("Marriage between Castille and Aragon, forming the Kingdom of Spain.")
                 RunningGame.localisation.CAS = "Spain"
                 RunningGame.Game.nations.CAS.land += 9
             }
         }),
-        new Event(1515, () => {
+        new DateEvent(1515, () => {
             if (RunningGame.ntags.includes("VEN") && RunningGame.ntags.includes("FRA")) {
                 RunningGame.Log("Battle of Marignano between France and Venice. France consolidates power in Northern Italy.")
                 RunningGame.Game.nations.VEN.land -= 2
                 RunningGame.Game.nations.FRA.land += 5
             }
         }),
-        new Event(1526, () => {
+        new DateEvent(1526, () => {
             if (RunningGame.ntags.includes("HUN") && RunningGame.ntags.includes("TUR")) {
                 RunningGame.Log("Battle of Mohács between Hungary and the Ottomans. Partition of Hungary between the Ottomans and the Habsburgs.")
                 RunningGame.Game.nations.HUN.land -= 4
                 RunningGame.Game.nations.TUR.land += 4
             }
         }),
-        new Event(1558, () => {
+        new DateEvent(1558, () => {
             if (RunningGame.ntags.includes("FRA")) {
                 RunningGame.Log("The French Wars of Religion cause France to destabilise and lose GDP and split.")
                 RunningGame.Game.nations.FRA.land -= 3
                 RunningGame.Game.nations.FRA.gdp -= Math.floor(RunningGame.Game.nations.FRA.gdp * 0.35)
             }
         }),
-        new Event(1588, () => {
+        new DateEvent(1588, () => {
             if (RunningGame.ntags.includes("CAS") && RunningGame.ntags.includes("ENG")) {
                 RunningGame.Log("Defeat of the Spanish Armada. A huge victory for England.")
                 RunningGame.Game.nations.CAS.land -= 2
                 RunningGame.Game.nations.ENG.land += 2
             }
         }),
-        new Event(1591, () => {
+        new DateEvent(1591, () => {
             if (RunningGame.ntags.includes("FRA")) {
                 RunningGame.Log("The French Wars of Religion finally end and France manages to stablise again.")
                 RunningGame.Game.nations.FRA.land += 3
                 RunningGame.Game.nations.FRA.gdp += Math.floor(RunningGame.Game.nations.FRA.gdp * 0.35)
             }
         }),
-        new Event(1651, () => {
+        new DateEvent(1651, () => {
             if (RunningGame.ntags.includes("ENG")) {
                 RunningGame.Log("The English Civil war causes England to temporarily become a republic.")
                 RunningGame.Game.nations.ENG.government = "republic"
@@ -338,7 +397,7 @@ const basegame = {
                 RunningGame.Game.nations.ENG.next = -1
             }
         }),
-        new Event(1660, () => {
+        new DateEvent(1660, () => {
             if (RunningGame.ntags.includes("ENG")) {
                 RunningGame.Log("England reverts back to being a monarchy after 7 years of being under Cromwell's rule.")
                 RunningGame.Game.nations.ENG.government = "kingdom"
@@ -360,6 +419,7 @@ const basegame = {
         VEN: "Venice",
         SWE: "Sweden",
         MAM: "Mamluks",
+        SEN: "Senatoria",
 
         // cultures
         slavic: "Slavic",
@@ -378,12 +438,42 @@ const basegame = {
         kingdom: "Kingdom",
         sultanate: "Sultanate",
         merchant_republic: "Merchant Republic",
+        republic: "Republic",
+        federal_republic: "Federal Republic",
+        senatocracy: "Senatocracy",
 
         // traits
         economical_leader: "Economical Leader",
         administrative_leader: "Administrative Leader",
         military_leader: "Military Leader",
-    }
+    },
+    powers: [
+        {
+            text: "Attack",
+            color: "#5a0101",
+            func: (t1, t2, obj) => {
+                if (obj.ntags.includes(t1) && obj.ntags.includes(t2)) {
+                    obj.Attack(t1, t2)
+                }
+            }
+        },
+        {
+            text: "Transfer",
+            color: "#015a26",
+            func: (t1, t2, obj) => {
+                if (obj.ntags.includes(t1) && obj.ntags.includes(t2)) {
+                    const n1 = obj.Game.nations[t1]
+                    const n2 = obj.Game.nations[t2]
+                    n1.land--
+                    n2.land++
+                    if (n1.land == 0) {
+                        delete obj.Game.nations[t1]
+                        obj.ntags = obj.ntags.filter(t => t !== t1)
+                    }
+                }
+            }
+        },
+    ]
 }
 
 RunningGame.LoadMod(basegame)
